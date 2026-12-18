@@ -1,0 +1,37 @@
+name: Sync fork with upstream
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-fork
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'woytkovsky/firmware'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: develop
+          fetch-depth: 0
+
+      - name: Configure git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Merge upstream/develop
+        run: |
+          git remote add upstream https://github.com/meshtastic/firmware.git
+          git fetch --no-tags upstream develop
+          git merge --no-edit upstream/develop
+
+      - name: Push develop to fork
+        run: git push origin develop

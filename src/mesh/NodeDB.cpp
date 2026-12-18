@@ -1235,21 +1235,13 @@ void NodeDB::installDefaultConfig(bool preserveKey = false)
     config.device.role = meshtastic_Config_DeviceConfig_Role_CLIENT; // Default to client.
 #endif
 
-#ifdef USERPREFS_CONFIG_LORA_REGION
-    config.lora.region = USERPREFS_CONFIG_LORA_REGION;
-#else
-    config.lora.region = meshtastic_Config_LoRaConfig_RegionCode_UNSET;
-#endif
+    config.lora.region = meshtastic_Config_LoRaConfig_RegionCode_EU_868;
 
 #ifdef USERPREFS_LORACONFIG_TX_POWER
     config.lora.tx_power = USERPREFS_LORACONFIG_TX_POWER;
 #endif
 
-#ifdef USERPREFS_LORACONFIG_MODEM_PRESET
-    config.lora.modem_preset = USERPREFS_LORACONFIG_MODEM_PRESET;
-#else
-    config.lora.modem_preset = meshtastic_Config_LoRaConfig_ModemPreset_LONG_FAST;
-#endif
+    config.lora.modem_preset = meshtastic_Config_LoRaConfig_ModemPreset_MEDIUM_FAST;
 
 #ifdef USERPREFS_LORACONFIG_USE_PRESET
     config.lora.use_preset = USERPREFS_LORACONFIG_USE_PRESET;
@@ -2973,11 +2965,11 @@ void NodeDB::loadFromDisk()
     // Always-apply LoRa overrides: applied after loading saved config so they
     // take effect even when NVS already has a valid config (e.g. region-locked
     // dev boards with no BLE/serial to set the region at runtime).
-#ifdef USERPREFS_CONFIG_LORA_REGION
-    // Skip on a degraded boot to keep the radio silent (identity is already protected by the keygen gate).
+    // Skip the region on a degraded boot to keep the radio silent (identity is already protected by the keygen gate).
     if (!configDecodeFailed)
-        config.lora.region = USERPREFS_CONFIG_LORA_REGION;
-#endif
+        config.lora.region = meshtastic_Config_LoRaConfig_RegionCode_EU_868;
+    config.lora.modem_preset = meshtastic_Config_LoRaConfig_ModemPreset_MEDIUM_FAST;
+    config.lora.use_preset = true;
 
 #ifdef USERPREFS_LORACONFIG_USE_PRESET
     config.lora.use_preset = USERPREFS_LORACONFIG_USE_PRESET;

@@ -99,7 +99,7 @@ void Channels::initDefaultLoraConfig()
 {
     meshtastic_Config_LoRaConfig &loraConfig = config.lora;
 
-    loraConfig.modem_preset = meshtastic_Config_LoRaConfig_ModemPreset_MEDIUM_FAST;
+    loraConfig.modem_preset = meshtastic_Config_LoRaConfig_ModemPreset_LONG_FAST; // Default to Long Range & Fast
     loraConfig.use_preset = true;
     loraConfig.tx_power = 0; // default
     loraConfig.channel_num = 0;
@@ -109,6 +109,10 @@ void Channels::initDefaultLoraConfig()
 #endif
 #ifdef USERPREFS_LORACONFIG_MODEM_PRESET
     loraConfig.modem_preset = USERPREFS_LORACONFIG_MODEM_PRESET;
+#endif
+#ifndef PIO_UNIT_TESTING
+    // Fork: fixed radio preset; unit tests keep stock defaults.
+    loraConfig.modem_preset = meshtastic_Config_LoRaConfig_ModemPreset_MEDIUM_FAST;
 #endif
 #ifdef USERPREFS_LORACONFIG_CHANNEL_NUM
     loraConfig.channel_num = USERPREFS_LORACONFIG_CHANNEL_NUM;

@@ -35,3 +35,44 @@ jobs:
 
       - name: Push develop to fork
         run: git push origin develop
+
+  build:
+    name: build-${{ matrix.env }}
+    if: github.repository == 'woytkovsky/firmware'
+    needs: sync
+    runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        env:
+          - rak_wismeshtag
+          - seeed_wio_tracker_L1
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: develop
+          submodules: recursive
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - name: Install PlatformIO
+        run: pip install -U platformio
+
+      - name: Build ${{ matrix.env }}
+        run: pio run -e ${{ matrix.env }}
+
+      - name: Upload firmware artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: firmware-${{ matrix.env }}-${{ github.run_number }}
+          overwrite: true
+          path: |
+            .pio/build/${{ matrix.env }}/*.bin
+            .pio/build/${{ matrix.env }}/*.hex
+            .pio/build/${{ matrix.env }}/*.uf2
+            .pio/build/${{ matrix.env }}/*.zip
+            .pio/build/${{ matrix.env }}/*.mt.json
+          if-no-files-found: error

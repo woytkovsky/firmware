@@ -1,6 +1,7 @@
 name: Sync fork with upstream
 
 on:
+  # Daily at 03:17 UTC; GitHub Actions may delay scheduled runs.
   schedule:
     - cron: "17 3 * * *"
   workflow_dispatch: {}
